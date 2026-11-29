@@ -8,6 +8,13 @@ classes concretas. Seu método `resumo()` combina essas respostas numa apresenta
 comum. A cópia é proibida e o destrutor é virtual para permitir a futura posse por
 ponteiros da base.
 
+## Por que cada herança é da forma que é?
+
+Usei herança pública em `Consulta` e `Exame` porque os dois são atendimentos e
+podem ser usados pela base. No exame, usei também a interface `Laudavel`: além de
+ser um atendimento, ele entrega um laudo com prazo. Assim, consigo consultar o
+laudo sem depender da classe `Exame`, e a interface não duplica nenhum dado.
+
 ## Uso de assistentes de IA
 
 - **Claude (Anthropic):** utilizei como apoio na documentação e em partes da
