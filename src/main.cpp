@@ -4,6 +4,7 @@
 
 #include "clinica/atendimento.hpp"
 #include "clinica/consulta.hpp"
+#include "clinica/contrato.hpp"
 #include "clinica/exame.hpp"
 #include "clinica/laudavel.hpp"
 #include "clinica/procedimento.hpp"
@@ -33,7 +34,7 @@ int totalVivos() {
 
 int main() {
     {
-        std::cout << "=== Atendimentos ===\n";
+        std::cout << "=== 1. o acervo polimorfico ===\n";
         clinica::Prontuario prontuario("Ana Souza");
         prontuario += std::make_unique<clinica::Consulta>(
             "30/11/2026", "Dr. Carlos Mendes", "Clinica Geral", 25000);
@@ -54,7 +55,7 @@ int main() {
                   << '\n';
         imprimirLaudo(laudo);
 
-        std::cout << "\n=== Operadores ===\n";
+        std::cout << "\n=== 2. os operadores ===\n";
         std::cout << "  antes do +=: " << prontuario.size() << " atendimento(s)\n";
         (prontuario += std::make_unique<clinica::Consulta>(
              "14/12/2026", "Dr. Carlos Mendes", "Clinica Geral", 25000, true)) +=
@@ -63,7 +64,7 @@ int main() {
         std::cout << "  depois de dois +=: " << prontuario.size() << " atendimento(s)\n";
         std::cout << "  " << prontuario << '\n';
 
-        std::cout << "\n=== Contadores ===\n";
+        std::cout << "\n=== 3. os contadores ===\n";
         imprimirContadores("dentro do escopo");
     }
 
