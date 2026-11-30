@@ -5,15 +5,17 @@
 A descrição e a cobrança dependem do atendimento realizado. A base `Atendimento`
 guarda a data e o responsável, mas deixa `descricao()` e `valorCentavos()` para as
 classes concretas. Seu método `resumo()` combina essas respostas numa apresentação
-comum. A cópia é proibida e o destrutor é virtual para permitir a futura posse por
-ponteiros da base.
+comum. Se eu deixasse um valor padrão de zero na base, poderia esquecer a regra
+de cobrança de um atendimento e não perceber o erro na compilação. Proibi a cópia
+e usei destrutor virtual porque os objetos ficam em ponteiros da base.
 
 ## Por que cada herança é da forma que é?
 
-Usei herança pública em `Consulta`, `Exame` e `Procedimento` porque são atendimentos e
-podem ser usados pela base. No exame, usei também a interface `Laudavel`: além de
-ser um atendimento, ele entrega um laudo com prazo. Assim, consigo consultar o
-laudo sem depender da classe `Exame`, e a interface não duplica nenhum dado.
+Usei herança pública em `Consulta`, `Exame` e `Procedimento` porque são
+atendimentos e podem ser usados pela base. Usei herança múltipla no `Exame`
+porque, além de ser um atendimento, ele cumpre a interface `Laudavel` e entrega
+um laudo com prazo. Assim, consigo consultar o laudo sem depender da classe
+`Exame`, e a interface não duplica nenhum dado.
 
 Usei herança privada no `Prontuario` porque ele usa um vetor para guardar os
 atendimentos, mas não deve oferecer todas as operações de um vetor. Reexpus com
@@ -39,22 +41,38 @@ atendimento. Ele devolve `Prontuario&`, permitindo encadear os registros. O `<<`
 é livre porque o lado esquerdo é o `std::ostream`, que não é uma classe minha.
 Para imprimir, ele usa os métodos públicos dos atendimentos e do prontuário.
 
+## Bônus
+
+Não usei herança virtual nem posse compartilhada. Neste desenho não tenho um
+diamante, e cada atendimento pertence a um único prontuário. Por isso mantive
+a posse exclusiva com `unique_ptr`.
+
 ## Uso de assistentes de IA
 
 - **Claude (Anthropic):** utilizei como apoio na documentação e em partes da
   lógica do código.
-- **ChatGPT (OpenAI):** utilizei para
-  organizar as etapas de integração deste
-  repositório.
+- **ChatGPT (OpenAI):** utilizei para organizar as etapas, integrar as classes
+  já existentes ao repositório, revisar partes da lógica e conferir a compilação,
+  o contrato e a documentação.
+- **O que precisei corrigir na ajuda:** o texto tratava o iterador constante como
+  se também tornasse os atendimentos imutáveis. Ajustei essa explicação, porque
+  ainda posso preencher o resultado de um exame por uma referência a ele. A
+  formatação de valores negativos também saía errada; corrigi o sinal e os
+  centavos e conferi esses casos na validação.
 
-## Validação da primeira etapa
+## Validação
 
-A biblioteca estática e o executável foram compilados separadamente com Apple
-Clang, C++17 e todos os avisos exigidos, incluindo `-Werror`. A saída do programa
-inicial foi conferida. Uma compilação auxiliar também verificou que a base é
-abstrata, tem destrutor virtual e não permite atribuição por cópia.
+Com auxílio do ChatGPT, validei a compilação com Apple Clang 21, C++17 e todos os
+avisos exigidos, incluindo `-Werror`. Usei o CMake 3.31.10 em um ambiente
+temporário de ferramentas, fora do repositório. Não testei com GCC.
 
-O CMake não está instalado no ambiente utilizado nesta etapa. Portanto, a
-compilação por `make` ainda não foi validada; foi conferida apenas a expansão dos
-comandos com `make -n`. Os arquivos de teste e compilação foram gerados numa pasta
-temporária, fora do repositório.
+Conferi as regras de cobrança, os laudos, a transferência de posse, a rejeição de
+ponteiro vazio e os contadores. Também conferi que o alvo de verificação rejeita
+uma última linha incorreta e um programa que retorne erro. Os arquivos auxiliares
+de teste ficaram numa pasta temporária, fora do repositório.
+
+Rodei `make limpa`, `make verifica` e `make roda` numa cópia limpa do projeto.
+Todos passaram, e a saída corresponde ao README e termina em `vivos=0`. Conferi
+também que o contrato impede compilar se eu liberar a atribuição por cópia na
+base, remover o `final` do exame, adicionar estado à interface ou tornar pública
+a herança do prontuário.

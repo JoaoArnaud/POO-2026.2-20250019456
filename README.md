@@ -2,30 +2,53 @@
 
 Trabalho de Programação Orientada a Objetos, Unidade II, UFPB, 2026.2.
 
+## Tema
+
 O projeto representa os atendimentos de uma clínica: consultas, exames e
 procedimentos registrados no prontuário de cada paciente. Cada tipo de atendimento
-terá sua própria descrição e regra de cobrança.
+tem sua própria descrição e regra de cobrança. A consulta de retorno é gratuita,
+o exame urgente custa 50% a mais e o procedimento cobra honorário mais material.
 
-Esta versão contém consultas, exames e procedimentos. A consulta de retorno é
-gratuita; o exame urgente custa 50% a mais e tem prazo de laudo de um dia, em vez
-de três. O procedimento cobra o honorário mais o material gasto. O prontuário
-guarda os atendimentos e calcula o total do paciente.
+O prontuário guarda os atendimentos de um paciente e calcula o total a cobrar.
+Os exames também entregam um laudo: o prazo é de três dias no exame comum e de
+um dia no urgente. A interface de laudos permite consultar esse contrato sem
+depender do tipo de atendimento.
 
 ## Compilação
 
 Requisitos: CMake 3.16 ou superior, Make e um compilador com suporte a C++17.
 
 ```sh
-make        # configura e compila
-make roda   # compila e executa a demonstração
+make          # configura e compila
+make roda     # compila e executa a demonstração
 make verifica # compila, executa e confere a última linha vivos=0
-make limpa  # remove build/
+make limpa    # remove build/
 ```
 
 As classes ficam na biblioteca `clinica_classes`, separada do executável
 `clinica`. Os dois alvos usam os avisos exigidos pelo enunciado com `-Werror`.
 O alvo `make verifica` também rejeita uma demonstração que termine com erro.
 O Makefile chama somente o CMake, inclusive para executar e verificar a saída.
+
+Para conferir a entrega a partir de uma compilação limpa:
+
+```sh
+make limpa
+make verifica
+```
+
+## Estrutura
+
+```text
+include/clinica/   cabeçalhos das classes e contrato.hpp
+src/               implementações e main.cpp
+cmake/Rodar.cmake  execução e verificação da saída pelo CMake
+CMakeLists.txt     biblioteca e executável em C++17
+Makefile           alvos de compilação, execução, verificação e limpeza
+README.md          tema, instruções, classes e demonstração
+DECISAO.md         decisões e registro do uso de IA
+.gitignore         exclui build/ do versionamento
+```
 
 ## Etapas de integração
 
@@ -38,12 +61,12 @@ aqui; não representam a criação original daquele código.
 3. Interface `Laudavel` e classe `Exame` (concluída).
 4. Classe `Procedimento` e sua regra de cobrança (concluída).
 5. Classe `Prontuario`, posse dos atendimentos e operadores (concluída).
-6. Demonstração, contrato com `static_assert` e alvo `make verifica` (etapa atual).
-7. Documentação das decisões e validação final.
+6. Demonstração, contrato com `static_assert` e alvo `make verifica` (concluída).
+7. Documentação das decisões e validação final (concluída).
 
 O registro de uso de IA está em [DECISAO.md](DECISAO.md).
 
-## Classes integradas
+## Classes
 
 | Classe | Papel | Herança |
 | --- | --- | --- |
@@ -60,7 +83,13 @@ O prontuário recebe a posse exclusiva no `+=` e destrói os atendimentos quando
 do escopo. A coleção não expõe remoção ou substituição de registros; o resultado
 de um exame ainda pode ser preenchido por quem possui uma referência ao exame.
 
-## Saída da demonstração atual
+O `contrato.hpp`, incluído pelo `main.cpp`, contém 20 `static_assert` sobre a
+hierarquia, as conversões, a ausência de cópia e o tamanho da interface.
+`Consulta`, `Exame` e `Procedimento` mantêm contadores estáticos de objetos vivos
+e criados. Os valores são representados em centavos inteiros; a função de
+formatação também lida com valores negativos, como `-R$ 1,50`.
+
+## Saída do programa em `make roda`
 
 ```text
 === 1. o acervo polimorfico ===
