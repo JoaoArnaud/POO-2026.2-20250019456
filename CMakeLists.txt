@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.16)
+project(clinica VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(PORTAO_DE_AVISOS
+    -Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast -Wcast-align
+    -Wconversion -Wsign-conversion -Wnon-virtual-dtor -Wdouble-promotion
+    -Wformat=2 -Werror
+)
+
+add_library(clinica_classes STATIC src/atendimento.cpp)
+target_include_directories(clinica_classes PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_compile_options(clinica_classes PRIVATE ${PORTAO_DE_AVISOS})
+
+add_executable(clinica src/main.cpp)
+target_link_libraries(clinica PRIVATE clinica_classes)
+target_compile_options(clinica PRIVATE ${PORTAO_DE_AVISOS})
