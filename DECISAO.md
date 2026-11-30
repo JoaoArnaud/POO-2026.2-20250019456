@@ -15,6 +15,30 @@ podem ser usados pela base. No exame, usei também a interface `Laudavel`: além
 ser um atendimento, ele entrega um laudo com prazo. Assim, consigo consultar o
 laudo sem depender da classe `Exame`, e a interface não duplica nenhum dado.
 
+Usei herança privada no `Prontuario` porque ele usa um vetor para guardar os
+atendimentos, mas não deve oferecer todas as operações de um vetor. Reexpus com
+`using` apenas `size`, `empty`, `cbegin`, `cend` e o tipo do iterador constante.
+Deixei de expor `erase`, `clear`, `pop_back`, `insert`, `resize` e `operator[]`,
+para não permitir apagar, substituir ou inserir registros no meio pela coleção.
+O resultado de um exame ainda pode ser preenchido por uma referência ao exame;
+não trato os objetos apontados como imutáveis.
+
+## Quem é dono de quê?
+
+Deixei o prontuário como único dono dos atendimentos, usando
+`std::vector<std::unique_ptr<Atendimento>>`. O `+=` recebe o ponteiro por valor e
+transfere a posse para a coleção. Quando uso uma variável de ponteiro, passo com
+`std::move`. Quando o prontuário sai do escopo, os ponteiros destroem os objetos
+pela base, cujo destrutor é virtual. A referência à interface `Laudavel` só
+consulta o exame e só pode ser usada enquanto ele estiver vivo.
+
+## Por que cada operador é membro ou livre?
+
+Fiz o `+=` como membro porque o lado esquerdo é o prontuário que recebe um novo
+atendimento. Ele devolve `Prontuario&`, permitindo encadear os registros. O `<<`
+é livre porque o lado esquerdo é o `std::ostream`, que não é uma classe minha.
+Para imprimir, ele usa os métodos públicos dos atendimentos e do prontuário.
+
 ## Uso de assistentes de IA
 
 - **Claude (Anthropic):** utilizei como apoio na documentação e em partes da

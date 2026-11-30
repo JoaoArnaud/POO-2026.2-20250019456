@@ -8,8 +8,8 @@ terá sua própria descrição e regra de cobrança.
 
 Esta versão contém consultas, exames e procedimentos. A consulta de retorno é
 gratuita; o exame urgente custa 50% a mais e tem prazo de laudo de um dia, em vez
-de três. O procedimento cobra o honorário mais o material gasto. O prontuário e
-a demonstração completa serão integrados nas próximas etapas.
+de três. O procedimento cobra o honorário mais o material gasto. O prontuário
+guarda os atendimentos e calcula o total do paciente.
 
 ## Compilação
 
@@ -34,8 +34,8 @@ aqui; não representam a criação original daquele código.
 1. Estrutura de compilação e base abstrata `Atendimento` (concluída).
 2. Classe `Consulta` e sua regra de cobrança (concluída).
 3. Interface `Laudavel` e classe `Exame` (concluída).
-4. Classe `Procedimento` e sua regra de cobrança (etapa atual).
-5. Classe `Prontuario`, posse dos atendimentos e operadores.
+4. Classe `Procedimento` e sua regra de cobrança (concluída).
+5. Classe `Prontuario`, posse dos atendimentos e operadores (etapa atual).
 6. Demonstração, contrato com `static_assert` e alvo `make verifica`.
 7. Documentação das decisões e validação final.
 
@@ -50,26 +50,41 @@ O registro de uso de IA está em [DECISAO.md](DECISAO.md).
 | `Laudavel` | Contrato de entrega de laudo e prazo, sem estado. | Interface pura. |
 | `Exame` | Exame com cobrança por urgência, resultado e contadores. | Pública de `Atendimento` e `Laudavel`; concreta e `final`. |
 | `Procedimento` | Procedimento ambulatorial que soma honorário e material. | Pública de `Atendimento`; concreta e `final`. |
+| `Prontuario` | Coleção dona dos atendimentos, com registro por `+=` e impressão por `<<`. | Privada de `std::vector<std::unique_ptr<Atendimento>>`. |
 
-O programa demonstra consulta, retorno e exames comuns e urgentes. A entrega do
-laudo recebe uma referência à interface `Laudavel`, sem consultar o tipo concreto.
+O programa percorre os atendimentos do prontuário por ponteiros da base. A entrega
+do laudo recebe uma referência à interface `Laudavel`, sem consultar o tipo concreto.
+O prontuário recebe a posse exclusiva no `+=` e destrói os atendimentos quando sai
+do escopo. A coleção não expõe remoção ou substituição de registros; o resultado
+de um exame ainda pode ser preenchido por quem possui uma referência ao exame.
 
 ## Saída da demonstração atual
 
 ```text
-30/11/2026 | Consulta de Clinica Geral | Dr. Carlos Mendes | R$ 250,00
-14/12/2026 | Consulta de Clinica Geral (retorno) | Dr. Carlos Mendes | R$ 0,00
-30/11/2026 | Exame Hemograma completo | Lab. Dra. Ines Prado | R$ 35,00
-30/11/2026 | Exame Glicemia de jejum (urgente) | Lab. Dra. Ines Prado | R$ 27,00
-30/11/2026 | Procedimento Curativo simples (material R$ 15,50) | Enf. Paula Rocha | R$ 55,50
-Laudo de Hemograma completo: pendente (prazo: 3 dia(s))
-Laudo de Hemograma completo: valores dentro da referencia (prazo: 3 dia(s))
-Laudo de Glicemia de jejum: pendente (prazo: 1 dia(s))
-dentro do escopo: Consulta vivos=2 criados=2
-dentro do escopo: Exame vivos=2 criados=2
-dentro do escopo: Procedimento vivos=1 criados=1
-depois do escopo: Consulta vivos=0 criados=2
-depois do escopo: Exame vivos=0 criados=2
-depois do escopo: Procedimento vivos=0 criados=1
+=== Atendimentos ===
+  30/11/2026 | Consulta de Clinica Geral | Dr. Carlos Mendes | R$ 250,00
+  30/11/2026 | Exame Hemograma completo | Lab. Dra. Ines Prado | R$ 35,00
+  30/11/2026 | Procedimento Curativo simples (material R$ 15,50) | Enf. Paula Rocha | R$ 55,50
+  total a cobrar: R$ 340,50
+  Laudo de Hemograma completo: valores dentro da referencia (prazo: 3 dia(s))
+
+=== Operadores ===
+  antes do +=: 3 atendimento(s)
+  depois de dois +=: 5 atendimento(s)
+  Prontuario de Ana Souza (5 atendimento(s))
+    30/11/2026 | Consulta de Clinica Geral | Dr. Carlos Mendes | R$ 250,00
+    30/11/2026 | Exame Hemograma completo | Lab. Dra. Ines Prado | R$ 35,00
+    30/11/2026 | Procedimento Curativo simples (material R$ 15,50) | Enf. Paula Rocha | R$ 55,50
+    14/12/2026 | Consulta de Clinica Geral (retorno) | Dr. Carlos Mendes | R$ 0,00
+    14/12/2026 | Exame Glicemia de jejum (urgente) | Lab. Dra. Ines Prado | R$ 27,00
+    total: R$ 367,50
+
+=== Contadores ===
+  dentro do escopo: Consulta vivos=2 criados=2
+  dentro do escopo: Exame vivos=2 criados=2
+  dentro do escopo: Procedimento vivos=1 criados=1
+  depois do escopo: Consulta vivos=0 criados=2
+  depois do escopo: Exame vivos=0 criados=2
+  depois do escopo: Procedimento vivos=0 criados=1
 vivos=0
 ```
