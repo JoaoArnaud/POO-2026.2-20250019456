@@ -15,6 +15,7 @@ add_library(clinica_classes STATIC
     src/atendimento.cpp
     src/consulta.cpp
     src/exame.cpp
+    src/procedimento.cpp
 )
 target_include_directories(clinica_classes PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_options(clinica_classes PRIVATE ${PORTAO_DE_AVISOS})

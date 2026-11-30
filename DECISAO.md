@@ -10,7 +10,7 @@ ponteiros da base.
 
 ## Por que cada herança é da forma que é?
 
-Usei herança pública em `Consulta` e `Exame` porque os dois são atendimentos e
+Usei herança pública em `Consulta`, `Exame` e `Procedimento` porque são atendimentos e
 podem ser usados pela base. No exame, usei também a interface `Laudavel`: além de
 ser um atendimento, ele entrega um laudo com prazo. Assim, consigo consultar o
 laudo sem depender da classe `Exame`, e a interface não duplica nenhum dado.
