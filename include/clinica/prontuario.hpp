@@ -3,26 +3,15 @@
 #include <iosfwd>
 #include <memory>
 #include <string>
-#include <vector>
 
 #include "clinica/atendimento.hpp"
+#include "clinica/historico.hpp"
 
 namespace clinica {
 
-class Prontuario final : private std::vector<std::unique_ptr<Atendimento>> {
-    using Registros = std::vector<std::unique_ptr<Atendimento>>;
-
+class Prontuario final : public Historico<Atendimento> {
 public:
     explicit Prontuario(std::string nomePaciente);
-
-    using Registros::const_iterator;
-    using Registros::size;
-    using Registros::empty;
-    using Registros::cbegin;
-    using Registros::cend;
-
-    const_iterator begin() const noexcept { return cbegin(); }
-    const_iterator end() const noexcept { return cend(); }
 
     Prontuario& operator+=(std::unique_ptr<Atendimento> atendimento);
 

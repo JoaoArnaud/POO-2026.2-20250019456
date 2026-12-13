@@ -7,6 +7,7 @@
 #include "clinica/atendimento.hpp"
 #include "clinica/consulta.hpp"
 #include "clinica/exame.hpp"
+#include "clinica/historico.hpp"
 #include "clinica/laudavel.hpp"
 #include "clinica/procedimento.hpp"
 #include "clinica/prontuario.hpp"
@@ -60,3 +61,9 @@ static_assert(!std::is_convertible_v<clinica::Prontuario*,
 static_assert(!std::is_convertible_v<clinica::Prontuario&,
                                      std::vector<std::unique_ptr<clinica::Atendimento>>&>,
               "A referencia ao Prontuario nao pode expor o vetor");
+
+static_assert(std::is_base_of_v<clinica::Historico<clinica::Atendimento>, clinica::Prontuario>,
+              "Prontuario deve ser um Historico de atendimentos");
+static_assert(!std::is_convertible_v<clinica::Historico<clinica::Atendimento>*,
+                                     std::vector<std::unique_ptr<clinica::Atendimento>>*>,
+              "Historico nao pode converter para o vetor: a heranca e privada");
