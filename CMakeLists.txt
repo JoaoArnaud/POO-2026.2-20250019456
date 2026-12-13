@@ -18,6 +18,7 @@ add_library(clinica_classes STATIC
     src/procedimento.cpp
     src/prontuario.cpp
     src/erros.cpp
+    src/recusa.cpp
     src/servicos.cpp
 )
 target_include_directories(clinica_classes PUBLIC ${PROJECT_SOURCE_DIR}/include)
