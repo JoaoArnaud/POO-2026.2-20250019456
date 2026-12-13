@@ -47,6 +47,16 @@ ResultadoDoPedido pedirExame(const std::string& data, const std::string& nome,
     return std::make_unique<Exame>(data, responsavel, nome, valor);
 }
 
+void registrarPedido(Prontuario& prontuario, ResultadoDoPedido pedido,
+                     VisaoDoProntuario& visao) {
+    if (const auto* recusa = std::get_if<Recusa>(&pedido)) {
+        visao.mostrarRecusa(*recusa);
+        return;
+    }
+    prontuario += std::move(std::get<std::unique_ptr<Exame>>(pedido));
+    visao.mostrarProntuario(prontuario);
+}
+
 std::string emitirLaudo(const Atendimento& atendimento) {
     const auto* laudavel = dynamic_cast<const Laudavel*>(&atendimento);
     if (laudavel == nullptr) {
