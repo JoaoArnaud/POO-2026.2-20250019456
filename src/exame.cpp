@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include "clinica/erros.hpp"
+
 namespace clinica {
 
 Exame::Exame(std::string data, std::string responsavel, std::string nome,
@@ -26,7 +28,7 @@ int Exame::valorCentavos() const { return urgente_ ? preco_ + preco_ / 2 : preco
 
 std::string Exame::laudo() const {
     if (resultado_.empty()) {
-        return "Laudo de " + nome_ + ": pendente";
+        throw ErroLaudoPendente(nome_, prazoLaudoDias());
     }
     return "Laudo de " + nome_ + ": " + resultado_;
 }
