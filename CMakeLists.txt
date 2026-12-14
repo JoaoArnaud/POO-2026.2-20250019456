@@ -1,9 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
-project(clinica VERSION 1.0 LANGUAGES CXX)
+project(clinica VERSION 3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(CLINICA_GUI "Constroi o front-end grafico em Qt (clinica_gui)" ON)
 
 set(PORTAO_DE_AVISOS
     -Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast -Wcast-align
@@ -27,3 +29,16 @@ target_compile_options(clinica_classes PRIVATE ${PORTAO_DE_AVISOS})
 add_executable(clinica src/main.cpp)
 target_link_libraries(clinica PRIVATE clinica_classes)
 target_compile_options(clinica PRIVATE ${PORTAO_DE_AVISOS})
+
+if(CLINICA_GUI)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    set(CMAKE_AUTOMOC ON)
+
+    add_executable(clinica_gui
+        gui/main.cpp
+        gui/janela_prontuario.cpp
+        gui/janela_prontuario.hpp
+    )
+    target_link_libraries(clinica_gui PRIVATE clinica_classes Qt6::Widgets)
+    target_compile_options(clinica_gui PRIVATE ${PORTAO_DE_AVISOS})
+endif()
