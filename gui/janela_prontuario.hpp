@@ -22,6 +22,7 @@ public:
 
 private slots:
     void registrarExame();
+    void verLaudo();
 
 private:
     clinica::Prontuario& prontuario_;
@@ -33,4 +34,5 @@ private:
     QPushButton* botaoRegistrar_;
     QListWidget* lista_;
     QLabel* status_;
+    QPushButton* botaoLaudo_;
 };
