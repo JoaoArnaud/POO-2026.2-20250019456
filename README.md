@@ -1,6 +1,7 @@
 # Clínica — atendimentos e prontuário
 
-Trabalho de Programação Orientada a Objetos, Unidade II, UFPB, 2026.2.
+Trabalho de Programação Orientada a Objetos, UFPB, 2026.2. Unidade II (o domínio)
+e Unidade III (o segundo front-end, em Qt, sobre o mesmo núcleo).
 
 ## Tema
 
@@ -17,16 +18,20 @@ depender do tipo de atendimento.
 ## Compilação
 
 Requisitos: CMake 3.16 ou superior, Make e um compilador com suporte a C++17.
+Para a janela, também o Qt 6 (módulo Widgets). Sem o Qt, use `GUI=OFF`.
 
 ```sh
-make          # configura e compila
-make roda     # compila e executa a demonstração
-make verifica # compila, executa e confere a última linha vivos=0
-make limpa    # remove build/
+make            # configura e compila os dois executáveis: clinica e clinica_gui
+make roda       # executa a demonstração no terminal
+make verifica   # executa e confere a última linha vivos=0
+make janela     # abre a janela Qt
+make GUI=OFF    # só núcleo e terminal; o Qt nem é procurado
+make limpa      # remove build/
 ```
 
-As classes ficam na biblioteca `clinica_classes`, separada do executável
-`clinica`. Os dois alvos usam os avisos exigidos pelo enunciado com `-Werror`.
+As classes ficam na biblioteca `clinica_classes`, que não conhece o Qt. O
+terminal é o executável `clinica` e a janela é o `clinica_gui`. Os três alvos
+usam os avisos exigidos pelo enunciado com `-Werror`.
 O alvo `make verifica` também rejeita uma demonstração que termine com erro.
 O Makefile chama somente o CMake, inclusive para executar e verificar a saída.
 
@@ -40,10 +45,11 @@ make verifica
 ## Estrutura
 
 ```text
-include/clinica/   cabeçalhos das classes e contrato.hpp
-src/               implementações e main.cpp
+include/clinica/   núcleo: cabeçalhos das classes e contrato.hpp
+src/               núcleo: implementações; e main.cpp, o front-end de terminal
+gui/               front-end Qt: a janela e o seu main
 cmake/Rodar.cmake  execução e verificação da saída pelo CMake
-CMakeLists.txt     biblioteca e executável em C++17
+CMakeLists.txt     núcleo, terminal e (opção CLINICA_GUI) a janela, em C++17
 Makefile           alvos de compilação, execução, verificação e limpeza
 README.md          tema, instruções, classes e demonstração
 DECISAO.md         decisões e registro do uso de IA
@@ -75,7 +81,12 @@ O registro de uso de IA está em [DECISAO.md](DECISAO.md).
 | `Laudavel` | Contrato de entrega de laudo e prazo, sem estado. | Interface pura. |
 | `Exame` | Exame com cobrança por urgência, resultado e contadores. | Pública de `Atendimento` e `Laudavel`; concreta e `final`. |
 | `Procedimento` | Procedimento ambulatorial que soma honorário e material. | Pública de `Atendimento`; concreta e `final`. |
-| `Prontuario` | Coleção dona dos atendimentos, com registro por `+=` e impressão por `<<`. | Privada de `std::vector<std::unique_ptr<Atendimento>>`. |
+| `Historico<T>` | Template de coleção: dono dos itens, só acrescenta e só lê. | Privada de `std::vector<std::unique_ptr<T>>`. |
+| `Prontuario` | Histórico de atendimentos de um paciente, com total a cobrar e impressão por `<<`. | Pública de `Historico<Atendimento>`; `final`. |
+| `Recusa` / `Motivo` | Resultado de um pedido inválido; o `enum class` diz o porquê. | Alternativa do `std::variant` devolvido por `pedirExame`. |
+| `ErroClinica` | Raiz das exceções do domínio; folhas `ErroRegistroVazio`, `ErroLaudoPendente` e `ErroSemLaudo`. | Pública de `std::runtime_error`. |
+| `VisaoDoProntuario` | Interface do que mostra um prontuário e relata uma recusa. | Interface pura; implementada pelo terminal e pela janela. |
+| `JanelaProntuario` | A janela Qt (em `gui/`). | Pública de `QWidget` (primeiro) e de `VisaoDoProntuario`. |
 
 O programa percorre os atendimentos do prontuário por ponteiros da base. A entrega
 do laudo recebe uma referência à interface `Laudavel`, sem consultar o tipo concreto.
@@ -83,7 +94,7 @@ O prontuário recebe a posse exclusiva no `+=` e destrói os atendimentos quando
 do escopo. A coleção não expõe remoção ou substituição de registros; o resultado
 de um exame ainda pode ser preenchido por quem possui uma referência ao exame.
 
-O `contrato.hpp`, incluído pelo `main.cpp`, contém 20 `static_assert` sobre a
+O `contrato.hpp`, incluído pelo `main.cpp`, contém 22 `static_assert` sobre a
 hierarquia, as conversões, a ausência de cópia e o tamanho da interface.
 `Consulta`, `Exame` e `Procedimento` mantêm contadores estáticos de objetos vivos
 e criados. Os valores são representados em centavos inteiros; a função de
@@ -117,5 +128,18 @@ formatação também lida com valores negativos, como `-R$ 1,50`.
   depois do escopo: Consulta vivos=0 criados=2
   depois do escopo: Exame vivos=0 criados=2
   depois do escopo: Procedimento vivos=0 criados=1
+
+=== 4. pedidos pelo terminal ===
+  Prontuario de Bruno Lima (2 atendimento(s))
+    15/12/2026 | Consulta de Cardiologia | Dra. Marta Lins | R$ 300,00
+    16/12/2026 | Exame Colesterol total | Lab. Dra. Ines Prado | R$ 28,90
+    total: R$ 328,90
+  recusado: data invalida: use dd/mm/aaaa (entrada: '32/13/2026')
+  recusado: o nome do exame esta vazio (entrada: '   ')
+  recusado: preco invalido: escreva em reais, como 35,00 (entrada: 'vinte')
+  recusado: o preco do exame precisa ser maior que zero (entrada: '0,00')
+  erro: Consulta de Cardiologia nao emite laudo
+  erro: laudo de Colesterol total ainda sem resultado (prazo: 3 dia(s))
 vivos=0
 ```
+

@@ -47,6 +47,80 @@ Não usei herança virtual nem posse compartilhada. Neste desenho não tenho um
 diamante, e cada atendimento pertence a um único prontuário. Por isso mantive
 a posse exclusiva com `unique_ptr`.
 
+## Unidade III — o segundo front-end
+
+### 9. O que mudou de lugar no seu código para que a GUI fosse possível?
+
+Nada precisou mudar de lugar. Desde a `v1.0` as classes do domínio ficam na
+biblioteca `clinica_classes`, que não conhece `std::cout`, e o `main` só monta os
+exemplos e imprime. O que a janela exigiu foi acrescentar ao núcleo o que os dois
+front-ends precisam fazer do mesmo jeito e que antes não existia em lugar nenhum:
+validar um pedido de exame (`pedirExame`) e transformar o motivo de uma recusa em
+texto (`textoDoMotivo`).
+
+### 10. Como se liga e desliga a GUI, e o que acontece com o find_package quando ela está desligada?
+
+A opção é `CLINICA_GUI`, ligada por padrão. Para desligar: `make GUI=OFF` ou
+`cmake -S . -B build -DCLINICA_GUI=OFF`. Para ligar: `make` ou
+`cmake -S . -B build -DCLINICA_GUI=ON` (no macOS, com
+`-DCMAKE_PREFIX_PATH=$(brew --prefix qt)`, que o Makefile já passa). O
+`find_package(Qt6)`, o `CMAKE_AUTOMOC` e o alvo `clinica_gui` ficam dentro do
+`if(CLINICA_GUI)`, então com a opção desligada o Qt não é procurado: configurando
+com `-DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON` o projeto constrói, e o CMake avisa
+que essa variável nem foi usada.
+
+### 11. O Qt cria widgets com new e você não escreve delete. Isso contradiz o que você aprendeu sobre posse?
+
+Não contradiz. A árvore de objetos do Qt é uma disciplina de posse, assim como o
+`unique_ptr` é outra: cada widget nasce com a janela como pai e é destruído no
+destrutor dela. No meu projeto, o `main` da GUI é dono do `Prontuario`, o
+`Prontuario` é dono dos atendimentos por `unique_ptr`, e a `JanelaProntuario` é
+dona dos seus widgets pela árvore do Qt. A janela só guarda uma referência ao
+prontuário. A fronteira é o `mostrarProntuario`: ele cria um item da lista com uma
+cópia do `resumo()` de cada atendimento, sem transferir posse nenhuma.
+
+### 12. O Qt proíbe duas bases QObject em vez de resolvê-las com herança virtual. Por quê?
+
+Porque um `QObject` tem identidade: um nome, um pai, uma lista de filhos e um
+conjunto de conexões. A minha `JanelaProntuario` é um objeto só: é o pai dos
+widgets e é quem recebe o `clicked` dos dois botões. Uma classe que derivasse de
+`QWidget` e de `QLabel` carregaria duas cópias disso, com dois pais e dois
+conjuntos de conexões, e não daria para dizer qual das duas é o objeto. Por isso
+o Qt proíbe o caso em vez de tentar juntar as duas cópias.
+
+## O que o compilador disse
+
+<!-- PREENCHER: rodar as três quebras do roteiro e colar a saída real do terminal.
+     Compilado com Apple Clang 21 no macOS; os textos são diferentes dos do GCC. -->
+
+### Quebra 1 · AUTOMOC desligado
+
+Etapa: _(compilação ou ligação?)_
+
+```text
+(colar aqui)
+```
+
+### Quebra 2 · VisaoDoProntuario antes de QWidget
+
+```text
+(colar aqui a primeira mensagem)
+```
+
+### Quebra 3 · Uma classe derivando de QWidget e de QLabel
+
+Mensagem do moc:
+
+```text
+(colar aqui)
+```
+
+Mensagem do compilador:
+
+```text
+(colar aqui)
+```
+
 ## Uso de assistentes de IA
 
 - **Claude (Anthropic):** utilizei como apoio na documentação e em partes da
