@@ -90,35 +90,52 @@ o Qt proíbe o caso em vez de tentar juntar as duas cópias.
 
 ## O que o compilador disse
 
-<!-- PREENCHER: rodar as três quebras do roteiro e colar a saída real do terminal.
-     Compilado com Apple Clang 21 no macOS; os textos são diferentes dos do GCC. -->
+Compilado com Apple Clang 21 no macOS, por isso os textos não são iguais aos do
+GCC citados no enunciado.
 
 ### Quebra 1 · AUTOMOC desligado
 
-Etapa: _(compilação ou ligação?)_
+Etapa: ligação. Todos os `.cpp` compilaram; quem falhou foi o ligador, ao montar
+o `clinica_gui`.
 
 ```text
-(colar aqui)
+[100%] Linking CXX executable clinica_gui
+Undefined symbols for architecture arm64:
+  "vtable for JanelaProntuario", referenced from:
+      JanelaProntuario::JanelaProntuario(clinica::Prontuario&, QWidget*) in janela_prontuario.cpp.o
+   NOTE: a missing vtable usually means the first non-inline virtual member function has no definition.
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
 ```
 
 ### Quebra 2 · VisaoDoProntuario antes de QWidget
 
 ```text
-(colar aqui a primeira mensagem)
+In file included from /Users/joaoandre/repos/POO-2026.2-20250019456/build/clinica_gui_autogen/mocs_compilation.cpp:2:
+/Users/joaoandre/repos/POO-2026.2-20250019456/build/clinica_gui_autogen/DMHXEJ42XS/moc_janela_prontuario.cpp:61:34: error: no member named 'staticMetaObject' in 'clinica::VisaoDoProntuario'; did you mean simply 'staticMetaObject'?
+   61 |     QMetaObject::SuperData::link<clinica::VisaoDoProntuario::staticMetaObject>(),
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                  staticMetaObject
 ```
 
 ### Quebra 3 · Uma classe derivando de QWidget e de QLabel
 
-Mensagem do moc:
+Mensagem do moc, que é só um aviso:
 
 ```text
-(colar aqui)
+AutoMoc: /Users/joaoandre/repos/POO-2026.2-20250019456/gui/rotulo_duplo.hpp:8:1: warning: Class RotuloDuplo inherits from two QObject subclasses QWidget and QLabel. This is not supported!
 ```
 
-Mensagem do compilador:
+Mensagem do compilador. Antes dela vem `direct base 'QWidget' is inaccessible due
+to ambiguity`, um aviso que o portão `-Werror` transforma em erro; a do diamante
+com o `QObject` é esta:
 
 ```text
-(colar aqui)
+/Users/joaoandre/repos/POO-2026.2-20250019456/build/clinica_gui_autogen/DMHXEJ42XS/moc_rotulo_duplo.cpp:66:16: error: ambiguous cast from base 'QObject' to derived 'RotuloDuplo':
+    QObject -> QWidget -> class RotuloDuplo
+    QObject -> QWidget -> QFrame -> QLabel -> class RotuloDuplo
+   66 |     auto *_t = static_cast<RotuloDuplo *>(_o);
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 
 ## Uso de assistentes de IA
