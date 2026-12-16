@@ -144,7 +144,7 @@ com o `QObject` é esta:
   lógica do código.
 - **ChatGPT (OpenAI):** utilizei para organizar as etapas, integrar as classes
   já existentes ao repositório, revisar partes da lógica e conferir a compilação,
-  o contrato e a documentação.
+  o contrato e a documentação. Utilizei também para ajudar nos commits.
 - **O que precisei corrigir na ajuda:** o texto tratava o iterador constante como
   se também tornasse os atendimentos imutáveis. Ajustei essa explicação, porque
   ainda posso preencher o resultado de um exame por uma referência a ele. A
